@@ -1,10 +1,17 @@
-<img src="img/logo.png" alt="Descrição da imagem" width="300" />
+<p align="center">
+  <img src="img/logo.png" alt="WW2X360 Logo" width="500" />
+</p>
 
-# WW2X360
+<h1 align="center">WW2X360</h1>
 
-**Wind Waker to Xbox 360**
+<p align="center">
+  <strong>Wind Waker to Xbox 360</strong>
+</p>
 
-A project focused on porting the GameCube version of The Legend of Zelda: The Wind Waker to Xbox 360, with Brazilian Portuguese localization.
+<p align="center">
+  A project focused on porting the GameCube version of
+  The Legend of Zelda: The Wind Waker to Xbox 360.
+</p>
 
 ## About
 
