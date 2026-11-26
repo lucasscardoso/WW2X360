@@ -118,6 +118,6 @@ void shutdown() {
 IDirect3DDevice9* get_device() {
     return g_device;
 }
-#endif
+#endif  
 
 } // namespace hal::gfx
