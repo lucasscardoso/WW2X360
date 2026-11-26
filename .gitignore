@@ -1,0 +1,92 @@
+# ==========================================
+# ROMs, ISOs e Assets Proprietários (NUNCA subir)
+# ==========================================
+rom/
+*.iso
+*.gcm
+*.nkit.iso
+*.rvz
+*.wbfs
+*.ciso
+*.wia
+*.gcz
+*.tgc
+*.dol
+*.elf
+
+# Pastas de extração e backups de assets
+gcm_extract/
+gcm_extraido/
+backup/
+assets_extract/
+assets_ptbr/
+
+# Formatos comuns de recursos extraídos do GameCube / Wind Waker
+*.arc
+*.bmg
+*.bfn
+*.bti
+*.bmd
+*.bdl
+*.aw
+*.afc
+*.thp
+*.bnr
+
+# Relatórios gerados de auditoria / validação
+audit_report.json
+validation_report.json
+
+# ==========================================
+# Builds, Binários do Xbox 360 e Símbolos
+# ==========================================
+*.xex
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.ipdb
+*.iobj
+*.map
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.tlog
+*.lastbuildstate
+
+# Pastas típicas de saída de build (VS / XDK / CMake / Ninja)
+build/
+out/
+bin/
+Debug/
+Release/
+Xbox 360 Debug/
+Xbox 360 Release/
+.vs/
+.cache/
+
+# ==========================================
+# Python (scripts de auditoria e ferramentas)
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ==========================================
+# Arquivos temporários do sistema / editores
+# ==========================================
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.bak
+*.log
