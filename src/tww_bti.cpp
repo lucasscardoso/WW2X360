@@ -20,6 +20,11 @@ uint32_t read_be32(const uint8_t* p) {
            (static_cast<uint32_t>(p[3]));
 }
 
+inline uint8_t expand_4_to_8(uint8_t v4) {
+    v4 &= 0x0F;
+    return static_cast<uint8_t>((v4 << 4) | v4);
+}
+
 uint32_t rgb565_to_argb(uint16_t c, uint8_t a = 0xFF) {
     uint32_t r = ((c >> 11) & 0x1F) * 255 / 31;
     uint32_t g = ((c >> 5)  & 0x3F) * 255 / 63;
@@ -27,11 +32,42 @@ uint32_t rgb565_to_argb(uint16_t c, uint8_t a = 0xFF) {
     return (static_cast<uint32_t>(a) << 24) | (r << 16) | (g << 8) | b;
 }
 
+void decode_ia4_surface(const uint8_t* src, size_t src_size,
+                        uint32_t w, uint32_t h, std::vector<uint32_t>& out) {
+    // IA4 usa tiles de 8x4 pixels, 1 byte por pixel -> 32 bytes por tile
+    const uint32_t tile_w = 8;
+    const uint32_t tile_h = 4;
+    const size_t tile_bytes = static_cast<size_t>(tile_w) * tile_h;
+
+    size_t offset = 0;
+    for (uint32_t ty = 0; ty < h; ty += tile_h) {
+        for (uint32_t tx = 0; tx < w; tx += tile_w) {
+            if (offset + tile_bytes > src_size) {
+                return;
+            }
+            for (uint32_t by = 0; by < tile_h; ++by) {
+                for (uint32_t bx = 0; bx < tile_w; ++bx) {
+                    uint8_t b = src[offset++];
+                    uint8_t a = expand_4_to_8(static_cast<uint8_t>(b >> 4));
+                    uint8_t i = expand_4_to_8(b);
+                    uint32_t x = tx + bx;
+                    uint32_t y = ty + by;
+                    if (x < w && y < h) {
+                        out[y * w + x] =
+                            (static_cast<uint32_t>(a) << 24) |
+                            (static_cast<uint32_t>(i) << 16) |
+                            (static_cast<uint32_t>(i) << 8)  |
+                            (static_cast<uint32_t>(i));
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Decodifica um bloco 4x4 de CMPR (GameCube usa sub-blocos 2x2 em ordem Big-Endian)
 void decode_cmpr_block(const uint8_t* block, uint32_t bx, uint32_t by,
                        uint32_t tex_w, uint32_t tex_h, std::vector<uint32_t>& out) {
-    // Em CMPR do GameCube, um bloco de 8 bytes contém quatro sub-blocos 4x4 (2x2 sub-blocos de 8 bytes cada)
-    // Aqui assumimos 'block' já apontando para um sub-bloco de 8 bytes (4x4 pixels)
     uint16_t c0 = read_be16(block + 0);
     uint16_t c1 = read_be16(block + 2);
     uint32_t bits = read_be32(block + 4);
@@ -76,7 +112,6 @@ void decode_cmpr_surface(const uint8_t* src, size_t src_size,
         for (uint32_t tx = 0; tx < w; tx += tile_w) {
             if (offset + tile_bytes > src_size) return;
             const uint8_t* tptr = src + offset;
-            // Sub-blocos 4x4 dentro do tile 8x8: (0,0), (4,0), (0,4), (4,4)
             decode_cmpr_block(tptr + 0,  tx + 0, ty + 0, w, h, out);
             decode_cmpr_block(tptr + 8,  tx + 4, ty + 0, w, h, out);
             decode_cmpr_block(tptr + 16, tx + 0, ty + 4, w, h, out);
@@ -113,6 +148,11 @@ bool decode_bti(const uint8_t* data, size_t size, DecodedTexture& out_tex) {
 
     const uint8_t* tex_data = data + tex_offset;
     size_t avail = size - tex_offset;
+
+    if (fmt == static_cast<uint8_t>(Format::IA4)) {
+        decode_ia4_surface(tex_data, avail, w, h, out_tex.argb_pixels);
+        return true;
+    }
 
     if (fmt == static_cast<uint8_t>(Format::CMPR)) {
         decode_cmpr_surface(tex_data, avail, w, h, out_tex.argb_pixels);

@@ -1,3 +1,11 @@
+#if defined(_WIN32) && !defined(_XBOX)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <XInput.h>
+#endif
+
 #include "hal_input.h"
 
 #if defined(_WIN32) || defined(_XBOX)
